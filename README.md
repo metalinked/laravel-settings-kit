@@ -403,6 +403,10 @@ For a model, the panel only lists settings that model may override. `Settings::p
 
 The package does not ship any UI: `panel()` is the data, and your app renders it with whatever it already uses. See [docs/settings-screens.md](docs/settings-screens.md) for complete examples with Blade, Livewire, Filament and a JavaScript SPA.
 
+<img src="https://raw.githubusercontent.com/metalinked/laravel-settings-kit/main/art/filament-preferences.png" alt="Preferences page with a theme selector, an email notifications toggle, items per page and a configured API token" width="800">
+
+A preferences page built with Filament from `panel()`. The package ships no UI: see [the example](docs/settings-screens.md#filament).
+
 ### Translating labels
 
 Labels, descriptions and option labels come from `lang/{locale}/settings.php`. Missing entries fall back to a readable version of the key (`font_size` becomes "Font Size").
