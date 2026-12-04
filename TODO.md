@@ -14,7 +14,6 @@ Ideas for future versions. None of them has a date. If you need one, [open an is
 - [ ] Loading the settings of several models in one query.
 - [ ] `settings:get` and `settings:set` commands.
 - [ ] `settings:export` and `settings:import` for one model.
-- [ ] A Filament example in [docs/settings-screens.md](docs/settings-screens.md).
 - [ ] A configurable fallback chain, such as user, team and global.
 - [ ] An optional change history.
 

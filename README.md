@@ -401,7 +401,7 @@ For a model, the panel only lists settings that model may override. `Settings::p
 
 `rules` leaves out rule objects and closures, which cannot be sent as JSON. The JSON endpoints include it, so a rule such as `exists:users,email` shows a table name to whoever can read the panel.
 
-The package does not ship any UI: `panel()` is the data, and your app renders it with whatever it already uses. See [docs/settings-screens.md](docs/settings-screens.md) for complete examples with Blade, Livewire and a JavaScript SPA.
+The package does not ship any UI: `panel()` is the data, and your app renders it with whatever it already uses. See [docs/settings-screens.md](docs/settings-screens.md) for complete examples with Blade, Livewire, Filament and a JavaScript SPA.
 
 ### Translating labels
 
