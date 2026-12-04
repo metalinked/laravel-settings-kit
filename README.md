@@ -65,6 +65,10 @@ It is **not** the right tool when:
 - The value is really **domain data**: something you query, filter or join on (`where('plan', 'pro')`), that has relations, or that grows per record. Use a column or a table.
 - It is **infrastructure configuration** that belongs in `.env` and `config/` (database credentials, queue drivers): those are needed before the database is available.
 
+### Compared with spatie/laravel-settings
+
+[spatie/laravel-settings](https://github.com/spatie/laravel-settings) is a great choice when all your settings are global and you want them as properties of typed PHP classes. Each new property needs a settings migration. Choose Laravel Settings Kit when users, teams or other models also need their own values. Here a new setting is only a definition in code.
+
 ## Installation
 
 Requires PHP 8.2+ and Laravel 11, 12 or 13.

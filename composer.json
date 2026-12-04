@@ -1,6 +1,6 @@
 {
     "name": "metalinked/laravel-settings-kit",
-    "description": "Typed settings for Laravel, defined in code: global values with per-user (or per-model) overrides, one query per request, translated labels and ready-made settings panels.",
+    "description": "Per-user and per-model settings for Laravel, with global values as fallback. Typed and validated, defined in code, with data ready for settings screens.",
     "type": "library",
     "keywords": [
         "laravel",
