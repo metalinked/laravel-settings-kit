@@ -1,6 +1,6 @@
 # Building settings screens
 
-The package ships no UI. `panel()` returns everything a form needs, and your app renders it with the stack it already uses. This page shows the same "user preferences" screen three ways: Blade, Livewire and a JavaScript SPA.
+The package ships no UI. `panel()` returns everything a form needs, and your app renders it with the stack it already uses. This page shows the same "user preferences" screen with Blade, Livewire, Filament and a JavaScript SPA.
 
 All examples assume the `User` model uses the `HasSettings` trait and these definitions:
 
@@ -183,6 +183,120 @@ class Preferences extends Component {
     <button type="submit">Save</button>
 </form>
 ```
+
+## Filament
+
+A custom page that builds its form from `panel()`, tried with Filament 5. Create it with `php artisan make:filament-page Preferences` and replace the class. It needs no view of its own: delete the one the command creates.
+
+```php
+// app/Filament/Pages/Preferences.php
+namespace App\Filament\Pages;
+
+use Filament\Actions\Action;
+use Filament\Forms\Components\Field;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Schema;
+use Metalinked\LaravelSettingsKit\ScopedSettings;
+
+class Preferences extends Page {
+    public ?array $data = [];
+
+    public function mount(): void {
+        $this->fillForm();
+    }
+
+    public function form(Schema $schema): Schema {
+        return $schema
+            ->components(array_map($this->field(...), $this->items()))
+            ->statePath('data');
+    }
+
+    public function content(Schema $schema): Schema {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('save')
+                ->footer([Actions::make([Action::make('save')->label('Save')->submit('save')])]),
+        ]);
+    }
+
+    public function save(): void {
+        $fields = [];
+
+        foreach ($this->items() as $item) {
+            $fields['data.' . $this->name($item['key'])] = $item['key'];
+        }
+
+        // With a field => key map, errors come back under Filament's own field paths.
+        // Empty secrets are kept, and empty nullable fields go back to the inherited value.
+        $this->settings()->fill(['data' => $this->form->getState()], $fields);
+
+        $this->fillForm();
+
+        Notification::make()->title('Preferences saved')->success()->send();
+    }
+
+    protected function settings(): ScopedSettings {
+        return auth()->user()->settings();
+    }
+
+    /** Array settings need a component of their own and are left out here. */
+    protected function items(): array {
+        return array_values(array_filter(
+            $this->settings()->panel(),
+            fn (array $item) => $item['type'] !== 'array',
+        ));
+    }
+
+    protected function fillForm(): void {
+        $values = [];
+
+        foreach ($this->items() as $item) {
+            $values[$this->name($item['key'])] = $item['value'];
+        }
+
+        $this->form->fill($values);
+    }
+
+    /** Filament reads a dot as nesting, so field names cannot contain one. */
+    protected function name(string $key): string {
+        return str_replace('.', '__', $key);
+    }
+
+    protected function field(array $item): Field {
+        $name = $this->name($item['key']);
+
+        $field = match (true) {
+            $item['encrypted'] => TextInput::make($name)
+                ->password()
+                ->autocomplete('new-password')
+                ->placeholder(fn () => $this->settings()->get($item['key']) === null
+                    ? 'Not set'
+                    : 'Configured. Type to replace it.'),
+            $item['type'] === 'boolean' => Toggle::make($name),
+            in_array($item['type'], ['select', 'enum']) => Select::make($name)
+                ->options(array_column($item['options'], 'label', 'value'))
+                ->selectablePlaceholder($item['nullable']),
+            $item['type'] === 'integer' => TextInput::make($name)->integer(),
+            $item['type'] === 'float' => TextInput::make($name)->numeric(),
+            default => TextInput::make($name),
+        };
+
+        return $field->label($item['label'])->helperText($item['description']);
+    }
+}
+```
+
+Filament reads a dot in a field name as nesting, so each field is named after its key with `__` instead. The `field => key` map given to `fill()` translates the names back, and puts each error under its field.
+
+For a global settings page, return `Settings::global()` from `settings()` and restrict who can open the page with `canAccess()`.
 
 ## JavaScript SPA
 
