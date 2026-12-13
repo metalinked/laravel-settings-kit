@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use InvalidArgumentException;
+use Metalinked\LaravelSettingsKit\Events\SettingReset;
 use Metalinked\LaravelSettingsKit\Events\SettingUpdated;
 use Metalinked\LaravelSettingsKit\Exceptions\SettingNotOverridableException;
 use Metalinked\LaravelSettingsKit\Facades\Settings;
+use Metalinked\LaravelSettingsKit\SettingsRegistry;
 use Metalinked\LaravelSettingsKit\Tests\Fixtures\Team;
 use Metalinked\LaravelSettingsKit\Tests\Fixtures\User;
 use Metalinked\LaravelSettingsKit\Tests\TestCase;
@@ -203,5 +205,29 @@ class ModelSettingsTest extends TestCase {
         $this->assertNull($mine['default']);
         $this->assertTrue($mine['filled']);
         $this->assertSame('global-secret', $this->user->settings()->get('api_token'));
+    }
+
+    public function test_strict_mode_still_removes_values_of_keys_no_longer_defined(): void {
+        Settings::define('legacy')->default('x')->overridable();
+        $this->user->settings()->set(['theme' => 'dark', 'legacy' => 'old']);
+
+        app(SettingsRegistry::class)->forget('legacy');
+        config(['settings-kit.strict' => true]);
+        Event::fake([SettingReset::class]);
+
+        $this->user->settings()->forget('legacy');
+        Event::assertDispatched(SettingReset::class, fn (SettingReset $e) => $e->key === 'legacy' && $e->previous === 'old');
+
+        $this->user->settings()->set('theme', 'light');
+        DB::table('settings_kit_values')->insert([
+            'key' => 'legacy', 'settable_type' => $this->user->getMorphClass(), 'settable_id' => (string) $this->user->id,
+            'value' => '"old"', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        Settings::flushCache();
+
+        // Deleting the model resets its settings, orphaned keys included.
+        $this->user->delete();
+
+        $this->assertSame(0, DB::table('settings_kit_values')->where('settable_type', '!=', '')->count());
     }
 }

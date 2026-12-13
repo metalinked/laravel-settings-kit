@@ -41,7 +41,14 @@ class ScopedSettings {
      * never defined; defined keys fall back to their declared default.
      */
     public function get(string $key, mixed $default = null): mixed {
-        $definition = $this->registry->resolve($key);
+        return $this->valueOf($this->registry->resolve($key), $default);
+    }
+
+    /**
+     * Resolved value of a setting, given its definition.
+     */
+    protected function valueOf(Definition $definition, mixed $default = null): mixed {
+        $key = $definition->key;
         $fallback = $definition->isDefined() ? $definition->getDefault() : $default;
 
         if ($this->usesOwnValue($definition)) {
@@ -256,7 +263,7 @@ class ScopedSettings {
             return;
         }
 
-        $previous = $this->many($keys);
+        $previous = $this->removedValues($keys);
         $this->repository->delete($this->scope, $keys);
         $this->dispatchResets($previous);
     }
@@ -271,7 +278,7 @@ class ScopedSettings {
             return 0;
         }
 
-        $previous = $this->many($keys);
+        $previous = $this->removedValues($keys);
         $deleted = $this->repository->delete($this->scope);
         $this->dispatchResets($previous);
 
@@ -514,6 +521,24 @@ class ScopedSettings {
 
     protected function isSecret(string $key): bool {
         return $this->registry->get($key)?->isEncrypted() ?? false;
+    }
+
+    /**
+     * Values of keys about to be removed, for the SettingReset events. Unlike
+     * many(), it also reads keys that are stored but no longer defined, so
+     * strict mode does not stop them from being removed.
+     *
+     * @param list<string> $keys
+     * @return array<string, mixed>
+     */
+    protected function removedValues(array $keys): array {
+        $values = [];
+
+        foreach ($keys as $key) {
+            $values[$key] = $this->valueOf($this->registry->get($key) ?? Definition::undefined($key));
+        }
+
+        return $values;
     }
 
     /**
