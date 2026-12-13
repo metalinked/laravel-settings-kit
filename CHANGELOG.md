@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.3.1](https://github.com/metalinked/laravel-settings-kit/compare/v2.3.0...v2.3.1) (2026-12-13)
+
+### Bug Fixes
+
+* in strict mode, `forget()` and `reset()` no longer throw `UndefinedSettingException` when the scope stores a value for a key that is no longer defined. Deleting a model that uses `HasSettings`, and `DELETE /settings/me`, failed for the same reason
+
+### Documentation
+
+* [docs/settings-screens.md](docs/settings-screens.md): a Filament example, with a screenshot of the preferences page
+* README: comparison with spatie/laravel-settings
+
 ## [2.3.0](https://github.com/metalinked/laravel-settings-kit/compare/v2.2.0...v2.3.0) (2026-11-26)
 
 ### Features
