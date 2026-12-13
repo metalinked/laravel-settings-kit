@@ -20,6 +20,7 @@ Ideas for future versions. None of them has a date. If you need one, [open an is
 ## For the next major version
 
 - [ ] Leave the decrypted value of secrets out of `SettingUpdated` and `SettingReset`.
+- [ ] Drop Laravel 11, which no longer gets security fixes, and require at least Laravel 12.74, so Dependabot stops reporting advisories of older versions.
 
 ## Not planned
 
