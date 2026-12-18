@@ -557,6 +557,8 @@ Version 2 is a redesign. See [UPGRADE.md](UPGRADE.md) for the automated migratio
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Run the tests with `composer test`. Report security problems as described in [SECURITY.md](SECURITY.md).
 
+If this package is useful to you, a star on GitHub helps others find it.
+
 ## License
 
 MIT. See [LICENSE.md](LICENSE.md).
