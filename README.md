@@ -218,6 +218,8 @@ Only settings marked `overridable` can be overridden. Calling `set()` with any o
 
 Changing a global value immediately affects every model that has not overridden it.
 
+For a worked example, including how to save a preferences form, see [this article on Laravel.io](https://laravel.io/articles/per-user-preferences-in-laravel-that-follow-the-apps-defaults).
+
 ## Forms
 
 `fill()` saves a submitted form in one call:
